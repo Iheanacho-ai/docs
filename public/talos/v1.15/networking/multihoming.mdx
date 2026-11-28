@@ -19,7 +19,9 @@ The `etcd` cluster needs to establish a mesh of connections among the members.
 It is done using the so-called advertised address - each node learns the others’ addresses as they are advertised.
 It is crucial that these IP addresses are stable, i.e., that each node always advertises the same IP address.
 Moreover, it is beneficial to control them to establish the correct routes between the members and, e.g., avoid congested paths.
-In Talos, these addresses are controlled using the `cluster.etcd.advertisedSubnets` configuration key.
+In Talos, these addresses are controlled using the `advertisedSubnets` field of the [`EtcdMemberConfig`](../reference/configuration/etcd/etcdmemberconfig) document.
+Machine configurations generated before Talos 1.15 use the deprecated `.cluster.etcd.advertisedSubnets` field instead.
+The two can't be combined.
 
 ## Multihoming and kubelets
 
@@ -34,10 +36,10 @@ For example, let’s assume that we have a cluster with two networks:
 We want to use the private network for etcd and kubelet communication:
 
 ```yaml
-cluster:
-  etcd:
-    advertisedSubnets: # listenSubnets defaults to advertisedSubnets if not set explicitly
-      - 192.168.0.0/16
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets: # listenSubnets defaults to advertisedSubnets if not set explicitly
+  - 192.168.0.0/16
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
